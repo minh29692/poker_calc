@@ -291,6 +291,7 @@ def run_tests():
               chips: [...document.querySelectorAll('#suggestion-chips .chip')].map(el => el.textContent),
               balances: [...document.querySelectorAll('#balances-strip .balance-pill')].map(el => el.textContent),
               txCount: document.querySelectorAll('#tx-list .tx-row').length,
+              deleteCount: document.querySelectorAll('#tx-list .tx-delete').length,
               firstRow: document.querySelector('#tx-list .tx-row .tx-player')?.textContent
             }))()
             """
@@ -301,6 +302,7 @@ def run_tests():
         assert "Minh+$250" in state1["balances"], state1["balances"]
         assert "Sarah-$200" in state1["balances"], state1["balances"]
         assert state1["txCount"] == 8, state1
+        assert state1["deleteCount"] == 0, f"Current tab should not render delete buttons: {state1}"
         assert state1["firstRow"] == "Sarah", state1
 
         p1 = cdp.screenshot("01_player_focus.png")
@@ -435,6 +437,7 @@ def run_tests():
               const currentCount = document.querySelectorAll('#tx-list .tx-row').length;
 
               document.getElementById('tab-full').click();
+              const fullDeleteCount = document.querySelectorAll('#tx-list .tx-delete').length;
               const fullRows = [...document.querySelectorAll('#tx-list .tx-row')].map(r => ({
                 player: r.querySelector('.tx-player').textContent,
                 badge: r.querySelector('.tx-badge').textContent,
@@ -443,6 +446,7 @@ def run_tests():
               const persisted = JSON.parse(localStorage.getItem(window.PokerCalc.STORAGE_KEY));
               return {
                 currentCount,
+                fullDeleteCount,
                 fullRows,
                 persistedCount: persisted.transactions.length,
                 bobEntries: persisted.transactions.filter(t => t.player === 'Bob'),
@@ -452,6 +456,7 @@ def run_tests():
             """
         )
         assert collapse_check["currentCount"] == 2, collapse_check
+        assert collapse_check["fullDeleteCount"] == 4, collapse_check
         assert collapse_check["persistedCount"] == 4, collapse_check
         assert len(collapse_check["eveEntries"]) == 0, collapse_check
         assert len(collapse_check["bobEntries"]) == 1, collapse_check

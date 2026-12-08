@@ -56,7 +56,7 @@ Fills the remaining vertical space between the action buttons and the bottom tab
   - **Amount** (e.g., `$100`, `$250`)
   - **Timestamp** (time for today, short date for older entries)
 - **Tap-to-populate:** Clicking/tapping any row auto-populates the **Player** and **Amount** inputs at the top with that row's data for instant re-entry or cash-out.
-- Supports removing/undoing an accidental entry.
+- Delete (`×`) button is hidden on **Current (10d)** to prevent accidental taps and shown on **Full History (6m)** only.
 
 ### 5. Bottom Tab Bar (2 Tabs)
 Pinned cleanly above the iPhone home indicator safe area:

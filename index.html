@@ -198,6 +198,8 @@
       display: flex;
       gap: 8px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
       scrollbar-width: none;
       -ms-overflow-style: none;
       padding-bottom: 1px;
@@ -373,13 +375,19 @@
 
     .tx-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
       align-items: center;
-      gap: 8px;
-      padding: 13px 12px 13px 14px;
+      gap: 10px;
+      padding: 13px 14px;
       border-bottom: 1px solid var(--divider);
       cursor: pointer;
       transition: background-color 0.12s ease;
+    }
+
+    .tx-row.has-delete {
+      grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+      gap: 8px;
+      padding-right: 10px;
     }
 
     .tx-row:last-child {
@@ -886,7 +894,7 @@
           btn.type = 'button';
           btn.className = 'chip amount-chip' + (currentAmount === amt ? ' selected' : '');
           btn.textContent = `$${amt}`;
-          btn.addEventListener('pointerdown', (e) => e.preventDefault());
+          btn.addEventListener('mousedown', (e) => e.preventDefault());
           btn.addEventListener('click', () => {
             amountInput.value = String(amt);
             amountField.classList.remove('error');
@@ -915,7 +923,7 @@
         btn.type = 'button';
         btn.className = 'chip' + (currentPlayer === name.toLowerCase() ? ' selected' : '');
         btn.textContent = name;
-        btn.addEventListener('pointerdown', (e) => e.preventDefault());
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
         btn.addEventListener('click', () => {
           playerInput.value = name;
           playerField.classList.remove('error');
@@ -971,9 +979,11 @@
 
       emptyState.hidden = true;
 
+      const showDelete = activeTab === 'full';
+
       for (const tx of visibleTransactions) {
         const li = document.createElement('li');
-        li.className = 'tx-row';
+        li.className = showDelete ? 'tx-row has-delete' : 'tx-row';
         li.setAttribute('role', 'button');
         li.tabIndex = 0;
 
@@ -997,18 +1007,6 @@
         timeEl.className = 'tx-time';
         timeEl.textContent = formatTimestamp(tx.timestamp);
 
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'tx-delete';
-        delBtn.setAttribute('aria-label', `Delete ${tx.player} ${formatCurrency(tx.amount)}`);
-        delBtn.textContent = '×';
-        delBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          store.transactions = store.transactions.filter((item) => item.id !== tx.id);
-          saveStore(store);
-          renderAll();
-        });
-
         li.addEventListener('click', () => {
           populateInputs(tx.player, tx.amount);
         });
@@ -1020,7 +1018,23 @@
           }
         });
 
-        li.append(playerEl, badgeEl, amountEl, timeEl, delBtn);
+        li.append(playerEl, badgeEl, amountEl, timeEl);
+
+        if (showDelete) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'tx-delete';
+          delBtn.setAttribute('aria-label', `Delete ${tx.player} ${formatCurrency(tx.amount)}`);
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            store.transactions = store.transactions.filter((item) => item.id !== tx.id);
+            saveStore(store);
+            renderAll();
+          });
+          li.append(delBtn);
+        }
+
         txList.appendChild(li);
       }
     }

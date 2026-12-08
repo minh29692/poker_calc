@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Offline Notes">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <title>Offline Notes</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card-bg: #ffffff;
+      --surface: #f8f8fa;
+      --text-primary: #1c1c1e;
+      --text-secondary: #636366;
+      --accent: #007aff;
+      --accent-active: #005ecb;
+      --success: #248a3d;
+      --danger: #ff3b30;
+      --border: rgba(60, 60, 67, 0.14);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card-bg: #1c1c1e;
+        --surface: #2c2c2e;
+        --text-primary: #f2f2f7;
+        --text-secondary: #aeaeb2;
+        --accent: #0a84ff;
+        --accent-active: #409cff;
+        --success: #30d158;
+        --danger: #ff453a;
+        --border: rgba(255, 255, 255, 0.14);
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      padding: 8px 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: var(--text-secondary);
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .status-pill.ready {
+      color: var(--success);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text-primary);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      flex: 1;
+    }
+
+    .btn-danger-text {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .entries {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .entry-content {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .entry-text {
+      font-size: 16px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .entry-time {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .delete-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background-color: color-mix(in srgb, var(--danger) 12%, transparent);
+      color: var(--danger);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .empty {
+      font-size: 15px;
+      color: var(--text-secondary);
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    details {
+      margin-top: 12px;
+    }
+
+    summary {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 0;
+    }
+
+    pre {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-x: auto;
+      max-height: 220px;
+      color: var(--text-primary);
+    }
+
+    .toast {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-align: center;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>Offline Notes</h1>
+      <span id="status-pill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="status-text">Checking…</span>
+      </span>
+    </header>
+
+    <section class="card">
+      <div class="section-label">
+        <span>Add Entry</span>
+      </div>
+      <form id="note-form" class="input-form" autocomplete="off">
+        <input
+          id="note-input"
+          type="text"
+          placeholder="Type something to save locally…"
+          enterkeyhint="done"
+          required
+        >
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="section-label">
+        <span id="count-label">Saved Entries (0)</span>
+        <button id="clear-btn" class="btn-danger-text" type="button" hidden>Clear All</button>
+      </div>
+      <ul id="entries-list" class="entries"></ul>
+      <p id="empty-state" class="empty">No saved entries yet. Add one above and reload to verify local JSON persistence.</p>
+
+      <div class="actions-row">
+        <button id="export-btn" class="btn btn-secondary" type="button">Export JSON</button>
+        <button id="import-btn" class="btn btn-secondary" type="button">Import JSON</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+
+      <details>
+        <summary id="json-summary">Inspect stored JSON (0 B)</summary>
+        <pre id="json-preview"></pre>
+      </details>
+    </section>
+
+    <p id="toast" class="toast" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'offline_notes_json_v1';
+
+    const form = document.getElementById('note-form');
+    const input = document.getElementById('note-input');
+    const listEl = document.getElementById('entries-list');
+    const emptyEl = document.getElementById('empty-state');
+    const countLabel = document.getElementById('count-label');
+    const clearBtn = document.getElementById('clear-btn');
+    const exportBtn = document.getElementById('export-btn');
+    const importBtn = document.getElementById('import-btn');
+    const importFile = document.getElementById('import-file');
+    const jsonPreview = document.getElementById('json-preview');
+    const jsonSummary = document.getElementById('json-summary');
+    const statusPill = document.getElementById('status-pill');
+    const statusText = document.getElementById('status-text');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    let swReady = false;
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.textContent = '';
+      }, 2500);
+    }
+
+    function createEmptyStore() {
+      return {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        entries: []
+      };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createEmptyStore();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.entries)) return createEmptyStore();
+        return parsed;
+      } catch {
+        return createEmptyStore();
+      }
+    }
+
+    function saveStore(store) {
+      store.updatedAt = new Date().toISOString();
+      const serialized = JSON.stringify(store, null, 2);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      return serialized;
+    }
+
+    let store = loadStore();
+
+    function formatTime(iso) {
+      try {
+        return new Date(iso).toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+      } catch {
+        return iso;
+      }
+    }
+
+    function render() {
+      const entries = store.entries;
+      countLabel.textContent = `Saved Entries (${entries.length})`;
+      clearBtn.hidden = entries.length === 0;
+      emptyEl.hidden = entries.length > 0;
+      listEl.innerHTML = '';
+
+      for (const item of entries) {
+        const li = document.createElement('li');
+        li.className = 'entry';
+
+        const content = document.createElement('div');
+        content.className = 'entry-content';
+
+        const text = document.createElement('div');
+        text.className = 'entry-text';
+        text.textContent = item.text;
+
+        const time = document.createElement('div');
+        time.className = 'entry-time';
+        time.textContent = formatTime(item.createdAt);
+
+        content.append(text, time);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'delete-btn';
+        delBtn.setAttribute('aria-label', 'Delete entry');
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => {
+          store.entries = store.entries.filter((e) => e.id !== item.id);
+          saveStore(store);
+          render();
+          showToast('Entry deleted');
+        });
+
+        li.append(content, delBtn);
+        listEl.appendChild(li);
+      }
+
+      const rawJson = JSON.stringify(store, null, 2);
+      const bytes = new Blob([rawJson]).size;
+      jsonSummary.textContent = `Inspect stored JSON (${bytes} B)`;
+      jsonPreview.textContent = rawJson;
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      const entry = {
+        id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()),
+        text,
+        createdAt: new Date().toISOString()
+      };
+
+      store.entries.unshift(entry);
+      saveStore(store);
+      input.value = '';
+      render();
+      showToast('Saved to local JSON');
+    });
+
+    clearBtn.addEventListener('click', () => {
+      store = createEmptyStore();
+      saveStore(store);
+      render();
+      showToast('Cleared all entries');
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const data = JSON.stringify(store, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'offline-notes-data.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported offline-notes-data.json');
+    });
+
+    importBtn.addEventListener('click', () => {
+      importFile.click();
+    });
+
+    importFile.addEventListener('change', async (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || !Array.isArray(parsed.entries)) {
+          throw new Error('Invalid format');
+        }
+        store = {
+          version: parsed.version || 1,
+          updatedAt: new Date().toISOString(),
+          entries: parsed.entries.filter((e) => e && typeof e.text === 'string').map((e) => ({
+            id: e.id || String(Date.now() + Math.random()),
+            text: e.text,
+            createdAt: e.createdAt || new Date().toISOString()
+          }))
+        };
+        saveStore(store);
+        render();
+        showToast(`Imported ${store.entries.length} entries`);
+      } catch {
+        showToast('Could not read JSON file');
+      } finally {
+        importFile.value = '';
+      }
+    });
+
+    function updateStatus() {
+      if (!navigator.onLine) {
+        statusPill.classList.add('ready');
+        statusText.textContent = 'Offline Mode';
+        return;
+      }
+      if (swReady) {
+        statusPill.classList.add('ready');
+        statusText.textContent = 'Offline Ready';
+      } else {
+        statusPill.classList.remove('ready');
+        statusText.textContent = 'Online Only';
+      }
+    }
+
+    async function initPWA() {
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        try {
+          await navigator.serviceWorker.register('./sw.js', { scope: './' });
+          await navigator.serviceWorker.ready;
+          swReady = true;
+        } catch {
+          swReady = false;
+        }
+      }
+      updateStatus();
+    }
+
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+
+    render();
+    initPWA();
+  </script>
+</body>
+</html>

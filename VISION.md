@@ -14,9 +14,9 @@ Exported to `icons/icon-180.png` (iOS `apple-touch-icon`), `icons/icon-192.png`,
 
 ## UI Mocks
 
-| Player Input Focused (Recent Players Bar) | Amount Input Focused (Quick Amounts Bar) |
-| :---: | :---: |
-| ![Player Focused Mock](./asset/mock-player-focus.jpg) | ![Amount Focused Mock](./asset/mock-amount-focus.jpg) |
+| Player Focused (Recent Players) | Amount Focused (Quick Amounts) | Full History (6m) |
+| :---: | :---: | :---: |
+| ![Player Focused Mock](./asset/mock-player-focus.jpg) | ![Amount Focused Mock](./asset/mock-amount-focus.jpg) | ![Full History Mock](./asset/mock-full-history.jpg) |
 
 ---
 
@@ -43,9 +43,9 @@ Two equal-width, thumb-friendly (`>= 48px` height) buttons directly below the su
 Fills the remaining vertical space between the action buttons and the bottom tab bar, scrolling as **one shared `div`** so scrolling never moves the inputs, suggestion bar, or Buy In / Cash Out buttons above:
 
 #### Non-Zero Player Balances (Top of Scroll Area)
-- Computes each player's net balance (`total cash_out − total buy_in`) for the active tab window.
-- Displays **only players with a non-zero balance** as compact wrapped pills (positive balances in green, e.g. `Minh +$250`; negative balances in coral/red, e.g. `Sarah -$200`).
-- **Tap-to-populate:** Tapping any player balance pill populates **Player** with that player's name and **Amount** with the absolute balance value (e.g. tapping `Sarah -$200` fills `Sarah` and `200`) for one-tap settlement or re-entry.
+- Computes each player's balance (`total buy_in − total cash_out`) for the active tab window so players who owe money appear as positive.
+- Displays **only players with a non-zero balance** as compact wrapped pills (neutral pills without `+` when they owe money, e.g. `Sarah $200`; red/coral pills when negative/owed money, e.g. `Minh -$250`).
+- **Tap-to-populate:** Tapping any player balance pill populates **Player** with that player's name and **Amount** with the absolute balance value (e.g. tapping `Sarah $200` fills `Sarah` and `200`) for one-tap settlement or re-entry.
 - Automatically hidden when every player is settled (`$0`).
 
 #### Transaction List (No Heading)

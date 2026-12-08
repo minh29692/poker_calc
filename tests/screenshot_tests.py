@@ -310,8 +310,8 @@ def run_tests():
         assert state1["label"] == "Recent Players", f"Expected Recent Players, got {state1}"
         assert "Sarah" in state1["chips"] and "Alex" in state1["chips"], state1
         assert not any("ZeroPlayer" in b for b in state1["balances"]), f"Zero balance player should be hidden: {state1['balances']}"
-        assert "Minh+$250" in state1["balances"], state1["balances"]
-        assert "Sarah-$200" in state1["balances"], state1["balances"]
+        assert "Sarah$200" in state1["balances"], state1["balances"]
+        assert "Minh-$250" in state1["balances"], state1["balances"]
         assert state1["txCount"] == 8, state1
         assert state1["deleteCount"] == 0, f"Current tab should not render delete buttons: {state1}"
         assert state1["firstRow"] == "Sarah", state1

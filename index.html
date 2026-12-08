@@ -378,8 +378,8 @@
     }
 
     .balance-pill.positive {
-      background-color: var(--green-soft);
-      border: 1px solid var(--green-border);
+      background-color: var(--chip-bg);
+      border: 1px solid var(--border);
     }
 
     .balance-pill.negative {
@@ -393,7 +393,7 @@
     }
 
     .balance-pill.positive .balance-val {
-      color: var(--green);
+      color: var(--text-primary);
     }
 
     .balance-pill.negative .balance-val {
@@ -698,7 +698,7 @@
 
     function formatSignedCurrency(value) {
       const rounded = roundMoney(value);
-      const sign = rounded > 0 ? '+' : '-';
+      const sign = rounded < 0 ? '-' : '';
       return `${sign}${formatCurrency(rounded)}`;
     }
 
@@ -884,9 +884,10 @@
     function computeNonZeroBalances(transactions) {
       const map = new Map();
       // Iterate latest-first so we preserve each player's latest casing
+      // Positive = player owes money (buy_in - cash_out); Negative = player is owed money
       for (const tx of sortLatestFirst(transactions)) {
         const key = tx.player.toLowerCase();
-        const delta = tx.type === 'cash_out' ? tx.amount : -tx.amount;
+        const delta = tx.type === 'buy_in' ? tx.amount : -tx.amount;
         if (!map.has(key)) {
           map.set(key, { player: tx.player, net: 0 });
         }

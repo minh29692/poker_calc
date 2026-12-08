@@ -68,7 +68,7 @@
     .top-controls {
       flex-shrink: 0;
       padding:
-        calc(max(14px, env(safe-area-inset-top)) + 4px)
+        max(28px, calc(env(safe-area-inset-top) + 20px))
         max(16px, env(safe-area-inset-right))
         12px
         max(16px, env(safe-area-inset-left));
@@ -77,6 +77,10 @@
       gap: 12px;
       background-color: var(--bg);
       z-index: 2;
+    }
+
+    .top-controls[hidden] {
+      display: none;
     }
 
     /* Single-Row Compact Material Outlined Inputs */
@@ -306,6 +310,10 @@
       gap: 12px;
     }
 
+    .scroll-area.full-mode {
+      padding-top: max(28px, calc(env(safe-area-inset-top) + 20px));
+    }
+
     /* Non-Zero Player Balances Strip */
     .balances-strip {
       flex-shrink: 0;
@@ -388,6 +396,11 @@
       grid-template-columns: minmax(0, 1fr) auto auto auto auto;
       gap: 8px;
       padding-right: 10px;
+      cursor: default;
+    }
+
+    .tx-row.has-delete:active {
+      background-color: transparent;
     }
 
     .tx-row:last-child {
@@ -528,7 +541,7 @@
 </head>
 <body>
   <div class="shell">
-    <section class="top-controls" aria-label="Transaction entry">
+    <section id="top-controls" class="top-controls" aria-label="Transaction entry">
       <div class="input-row">
         <div id="player-field" class="field field-player">
           <label for="player-input">Player</label>
@@ -542,13 +555,14 @@
           >
         </div>
 
-        <div id="amount-field" class="field field-amount">
+        <div id="amount-field" class="field field-amount has-value">
           <label for="amount-input">Amount</label>
           <span class="currency-prefix" aria-hidden="true">$</span>
           <input
             id="amount-input"
             type="text"
             inputmode="decimal"
+            value="100"
             placeholder="0"
             autocomplete="off"
             enterkeyhint="done"
@@ -599,10 +613,12 @@
 
   <script>
     const STORAGE_KEY = 'poker_calc_ledger_v1';
+    const DEFAULT_AMOUNT = '100';
     const QUICK_AMOUNTS = [50, 100, 150, 200];
     const CURRENT_WINDOW_DAYS = 10;
     const COLLAPSE_WINDOW_MONTHS = 6;
 
+    const topControls = document.getElementById('top-controls');
     const playerField = document.getElementById('player-field');
     const amountField = document.getElementById('amount-field');
     const playerInput = document.getElementById('player-input');
@@ -934,8 +950,14 @@
     }
 
     function renderBalances(visibleTransactions) {
-      const balances = computeNonZeroBalances(visibleTransactions);
       balancesStrip.innerHTML = '';
+
+      if (activeTab !== 'current') {
+        balancesStrip.hidden = true;
+        return;
+      }
+
+      const balances = computeNonZeroBalances(visibleTransactions);
 
       if (balances.length === 0) {
         balancesStrip.hidden = true;
@@ -984,8 +1006,6 @@
       for (const tx of visibleTransactions) {
         const li = document.createElement('li');
         li.className = showDelete ? 'tx-row has-delete' : 'tx-row';
-        li.setAttribute('role', 'button');
-        li.tabIndex = 0;
 
         const playerEl = document.createElement('span');
         playerEl.className = 'tx-player';
@@ -1007,16 +1027,19 @@
         timeEl.className = 'tx-time';
         timeEl.textContent = formatTimestamp(tx.timestamp);
 
-        li.addEventListener('click', () => {
-          populateInputs(tx.player, tx.amount);
-        });
-
-        li.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
+        if (!showDelete) {
+          li.setAttribute('role', 'button');
+          li.tabIndex = 0;
+          li.addEventListener('click', () => {
             populateInputs(tx.player, tx.amount);
-          }
-        });
+          });
+          li.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              populateInputs(tx.player, tx.amount);
+            }
+          });
+        }
 
         li.append(playerEl, badgeEl, amountEl, timeEl);
 
@@ -1045,6 +1068,8 @@
       tabCurrent.setAttribute('aria-pressed', String(isCurrent));
       tabFull.classList.toggle('active', !isCurrent);
       tabFull.setAttribute('aria-pressed', String(!isCurrent));
+      topControls.hidden = !isCurrent;
+      scrollArea.classList.toggle('full-mode', !isCurrent);
     }
 
     function renderAll() {
@@ -1086,7 +1111,7 @@
 
       saveStore(store);
       playerInput.value = '';
-      amountInput.value = '';
+      amountInput.value = DEFAULT_AMOUNT;
       playerField.classList.remove('error');
       amountField.classList.remove('error');
       scrollArea.scrollTop = 0;

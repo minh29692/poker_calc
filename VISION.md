@@ -27,7 +27,7 @@ Full-viewport fixed layout (`100dvh`) with no top title bar and no JSON export f
 ### 1. Dual Inputs (Compact Material-Style Single Row at Top)
 Displayed side-by-side in **one tight horizontal row** directly below the iPhone safe-area inset, using **Material Design outlined floating labels** where the `Player` and `Amount` labels sit notched right on the top border of each input box to save vertical space:
 - **Player** input (left, wider ~65% width): Text field (`16px` font size to prevent iOS Safari auto-zoom, word capitalization enabled).
-- **Amount** input (right, narrower ~35% width): Numeric field (`inputmode="decimal"` / numeric keypad on iPhone).
+- **Amount** input (right, narrower ~35% width): Numeric field (`inputmode="decimal"` / numeric keypad on iPhone), auto-populated with **`100`** by default on startup and after each transaction.
 
 ### 2. Contextual Suggestion Bar
 Sits directly beneath the two inputs with clean, unboxed pill styling (no outer card container) across both states, adapting dynamically based on which input has focus:
@@ -60,8 +60,8 @@ Fills the remaining vertical space between the action buttons and the bottom tab
 
 ### 5. Bottom Tab Bar (2 Tabs)
 Pinned cleanly above the iPhone home indicator safe area:
-- **Current (10d):** Active view showing non-zero balances and transactions from the **last 10 days**.
-- **Full History (6m):** Complete log of transactions from the **last 6 months** (plus any single carried-forward balance entries collapsed from older than 6 months), sorted latest first.
+- **Current (10d):** Active entry view with inputs, suggestion bar, Buy In / Cash Out buttons, non-zero player balances, and transactions from the **last 10 days**.
+- **Full History (6m):** Clean transaction-only log (inputs and player balances hidden) of the **last 6 months** (plus any single carried-forward balance entries collapsed from older than 6 months), sorted latest first, with per-row `×` delete controls.
 
 ---
 

@@ -209,6 +209,8 @@ def start_browser(debug_port: int, user_data_dir: str):
                     if t.get("type") == "page" and t.get("webSocketDebuggerUrl"):
                         return proc, t["webSocketDebuggerUrl"]
         except Exception:
+            if proc.poll() is not None:
+                break
             time.sleep(0.15)
     proc.terminate()
     raise RuntimeError("Timed out waiting for headless Chrome DevTools endpoint")
@@ -247,6 +249,10 @@ def run_tests():
         cdp.send("Page.navigate", {"url": url})
         time.sleep(0.6)
 
+        # Verify default Amount is pre-populated with 100 on startup
+        default_amt = cdp.eval_js("document.getElementById('amount-input').value")
+        assert default_amt == "100", f"Expected default amount '100', got {default_amt!r}"
+
         # Clear any existing storage and reload cleanly
         cdp.eval_js("localStorage.clear(); window.PokerCalc.reloadFromStorage();")
 
@@ -271,6 +277,11 @@ def run_tests():
               add('Sarah', 100, 'buyin-btn');
               add('Chris', 180, 'cashout-btn');
               add('Sarah', 100, 'buyin-btn');
+
+              // Verify Amount resets back to default 100 after recording a transaction
+              if (document.getElementById('amount-input').value !== '100') {
+                throw new Error('Expected amount to reset to 100 after submit');
+              }
 
               const p = document.getElementById('player-input');
               const a = document.getElementById('amount-input');
@@ -438,6 +449,8 @@ def run_tests():
 
               document.getElementById('tab-full').click();
               const fullDeleteCount = document.querySelectorAll('#tx-list .tx-delete').length;
+              const topHiddenOnFull = document.getElementById('top-controls').hidden;
+              const balancesHiddenOnFull = document.getElementById('balances-strip').hidden;
               const fullRows = [...document.querySelectorAll('#tx-list .tx-row')].map(r => ({
                 player: r.querySelector('.tx-player').textContent,
                 badge: r.querySelector('.tx-badge').textContent,
@@ -447,6 +460,8 @@ def run_tests():
               return {
                 currentCount,
                 fullDeleteCount,
+                topHiddenOnFull,
+                balancesHiddenOnFull,
                 fullRows,
                 persistedCount: persisted.transactions.length,
                 bobEntries: persisted.transactions.filter(t => t.player === 'Bob'),
@@ -457,6 +472,8 @@ def run_tests():
         )
         assert collapse_check["currentCount"] == 2, collapse_check
         assert collapse_check["fullDeleteCount"] == 4, collapse_check
+        assert collapse_check["topHiddenOnFull"] is True, collapse_check
+        assert collapse_check["balancesHiddenOnFull"] is True, collapse_check
         assert collapse_check["persistedCount"] == 4, collapse_check
         assert len(collapse_check["eveEntries"]) == 0, collapse_check
         assert len(collapse_check["bobEntries"]) == 1, collapse_check

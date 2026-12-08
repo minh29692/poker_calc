@@ -1,13 +1,13 @@
 {
-  "name": "Offline Notes",
-  "short_name": "Offline Notes",
-  "description": "Lightweight offline-first iPhone PWA with local JSON storage",
+  "name": "Poker Calc",
+  "short_name": "Poker Calc",
+  "description": "Offline-first iPhone PWA for tracking poker buy-ins and cash-outs",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f2f2f7",
-  "theme_color": "#007aff",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "./icons/icon-192.png",

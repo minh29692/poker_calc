@@ -1,4 +1,4 @@
-const CACHE_NAME = 'offline-json-pwa-v1';
+const CACHE_NAME = 'poker-calc-pwa-v3';
 
 const PRECACHE_ASSETS = [
   './',

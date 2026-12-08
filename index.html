@@ -2,46 +2,38 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Offline Notes">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Poker Calc">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
-  <title>Offline Notes</title>
+  <title>Poker Calc</title>
   <style>
     :root {
-      --bg: #f2f2f7;
-      --card-bg: #ffffff;
-      --surface: #f8f8fa;
-      --text-primary: #1c1c1e;
-      --text-secondary: #636366;
-      --accent: #007aff;
-      --accent-active: #005ecb;
-      --success: #248a3d;
-      --danger: #ff3b30;
-      --border: rgba(60, 60, 67, 0.14);
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #000000;
-        --card-bg: #1c1c1e;
-        --surface: #2c2c2e;
-        --text-primary: #f2f2f7;
-        --text-secondary: #aeaeb2;
-        --accent: #0a84ff;
-        --accent-active: #409cff;
-        --success: #30d158;
-        --danger: #ff453a;
-        --border: rgba(255, 255, 255, 0.14);
-        --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      }
+      --bg: #000000;
+      --card-bg: #161618;
+      --chip-bg: #1c1c1e;
+      --tab-bg: rgba(18, 18, 20, 0.94);
+      --text-primary: #f5f5f7;
+      --text-secondary: #8e8e93;
+      --border: rgba(255, 255, 255, 0.14);
+      --divider: rgba(255, 255, 255, 0.08);
+      --blue: #0a84ff;
+      --blue-active: #006be6;
+      --blue-soft: rgba(10, 132, 255, 0.18);
+      --blue-text: #5ac8fa;
+      --coral: #ff5e45;
+      --coral-active: #e24a33;
+      --coral-soft: rgba(255, 94, 69, 0.18);
+      --coral-text: #ff7b66;
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.16);
+      --green-border: rgba(48, 209, 88, 0.28);
+      --coral-border: rgba(255, 94, 69, 0.3);
     }
 
     * {
@@ -53,526 +45,1114 @@
 
     html,
     body {
-      min-height: 100%;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      height: 100%;
+      overflow: hidden;
       background-color: var(--bg);
       color: var(--text-primary);
-      min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      padding:
-        max(16px, env(safe-area-inset-top))
-        max(16px, env(safe-area-inset-right))
-        max(24px, env(safe-area-inset-bottom))
-        max(16px, env(safe-area-inset-left));
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
-    .app {
+    .shell {
+      height: 100dvh;
       width: 100%;
-      max-width: 430px;
+      max-width: 460px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      overflow: hidden;
+      background-color: var(--bg);
     }
 
-    .header {
-      padding: 8px 4px 2px;
+    /* Fixed Top Entry Controls */
+    .top-controls {
+      flex-shrink: 0;
+      padding:
+        calc(max(14px, env(safe-area-inset-top)) + 4px)
+        max(16px, env(safe-area-inset-right))
+        12px
+        max(16px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background-color: var(--bg);
+      z-index: 2;
+    }
+
+    /* Single-Row Compact Material Outlined Inputs */
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .field {
+      position: relative;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      background-color: var(--bg);
+      min-height: 48px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-player {
+      flex: 1 1 64%;
+      min-width: 0;
+    }
+
+    .field-amount {
+      flex: 0 0 36%;
+      max-width: 136px;
+      min-width: 106px;
+    }
+
+    .field:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue), 0 0 14px rgba(10, 132, 255, 0.25);
+    }
+
+    .field.error {
+      border-color: var(--coral);
+      box-shadow: 0 0 0 1px var(--coral), 0 0 12px rgba(255, 94, 69, 0.25);
+    }
+
+    .field label {
+      position: absolute;
+      top: 0;
+      left: 11px;
+      transform: translateY(-50%);
+      background-color: var(--bg);
+      padding: 0 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+      pointer-events: none;
+      line-height: 1;
+      transition: color 0.15s ease;
+    }
+
+    .field:focus-within label {
+      color: var(--blue);
+    }
+
+    .field.error label {
+      color: var(--coral);
+    }
+
+    .currency-prefix {
+      padding-left: 12px;
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .field-amount:focus-within .currency-prefix,
+    .field-amount.has-value .currency-prefix {
+      color: var(--text-primary);
+    }
+
+    .field input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 500;
+      padding: 12px 12px;
+      caret-color: var(--blue);
+    }
+
+    .field-amount input {
+      padding: 12px 10px 12px 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field input::placeholder {
+      color: rgba(142, 142, 147, 0.55);
+      font-weight: 400;
+    }
+
+    /* Unboxed Contextual Suggestion Bar */
+    .suggestion-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .suggestion-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding-left: 2px;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 1px;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--chip-bg);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+    }
+
+    .chip.amount-chip {
+      flex: 1 1 0;
+      padding: 0 8px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip.selected {
+      background-color: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue-text);
+    }
+
+    .chip:active {
+      transform: scale(0.96);
+    }
+
+    .suggestion-empty {
+      font-size: 13px;
+      color: var(--text-secondary);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      padding-left: 2px;
+    }
+
+    /* Action Buttons */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-btn {
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-buyin {
+      background-color: var(--blue);
+    }
+
+    .btn-buyin:active {
+      background-color: var(--blue-active);
+    }
+
+    .btn-cashout {
+      background-color: var(--coral);
+    }
+
+    .btn-cashout:active {
+      background-color: var(--coral-active);
+    }
+
+    /* Shared Scrollable Content Area (Balances + History) */
+    .scroll-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding:
+        2px
+        max(16px, env(safe-area-inset-right))
+        16px
+        max(16px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
       gap: 12px;
     }
 
-    h1 {
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+    /* Non-Zero Player Balances Strip */
+    .balances-strip {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .status-pill {
+    .balances-strip[hidden] {
+      display: none;
+    }
+
+    .balance-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.12s ease;
+    }
+
+    .balance-pill:active {
+      transform: scale(0.96);
+    }
+
+    .balance-pill.positive {
+      background-color: var(--green-soft);
+      border: 1px solid var(--green-border);
+    }
+
+    .balance-pill.negative {
+      background-color: var(--coral-soft);
+      border: 1px solid var(--coral-border);
+    }
+
+    .balance-val {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .balance-pill.positive .balance-val {
+      color: var(--green);
+    }
+
+    .balance-pill.negative .balance-val {
+      color: var(--coral-text);
+    }
+
+    /* Transaction List Card (No Heading) */
+    .tx-card {
+      flex-shrink: 0;
+      background-color: var(--card-bg);
+      border: 1px solid var(--divider);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .tx-list {
+      list-style: none;
+    }
+
+    .tx-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 12px 13px 14px;
+      border-bottom: 1px solid var(--divider);
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .tx-row:active {
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .tx-player {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 999px;
-      color: var(--text-secondary);
-      background-color: var(--card-bg);
-      border: 1px solid var(--border);
       white-space: nowrap;
     }
 
-    .status-pill.ready {
-      color: var(--success);
+    .tx-badge.buy_in {
+      background-color: var(--blue-soft);
+      color: var(--blue-text);
     }
 
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: currentColor;
+    .tx-badge.cash_out {
+      background-color: var(--coral-soft);
+      color: var(--coral-text);
     }
 
-    .card {
-      background-color: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: var(--shadow);
+    .tx-badge.collapsed {
+      border: 1px dashed rgba(255, 255, 255, 0.25);
     }
 
-    .section-label {
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .input-form {
-      display: flex;
-      gap: 8px;
-    }
-
-    input[type="text"] {
-      flex: 1;
-      min-width: 0;
-      min-height: 46px;
-      padding: 10px 14px;
-      font-family: inherit;
+    .tx-amount {
       font-size: 16px;
+      font-weight: 600;
       color: var(--text-primary);
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      outline: none;
+      text-align: right;
+      min-width: 52px;
+      font-variant-numeric: tabular-nums;
     }
 
-    input[type="text"]:focus {
-      border-color: var(--accent);
+    .tx-time {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: right;
+      min-width: 54px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    .btn {
+    .tx-delete {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: rgba(142, 142, 147, 0.7);
+      font-size: 17px;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 46px;
-      padding: 0 16px;
-      border: none;
-      border-radius: 12px;
-      font: inherit;
-      font-size: 15px;
-      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    .btn:active {
-      transform: scale(0.97);
+    .tx-delete:active {
+      background-color: var(--coral-soft);
+      color: var(--coral-text);
     }
 
-    .btn-primary {
-      background-color: var(--accent);
-      color: #ffffff;
+    .empty-state {
+      padding: 32px 20px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.45;
     }
 
-    .btn-secondary {
-      background-color: var(--surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border);
-      flex: 1;
+    /* Fixed 2-Tab Bottom Bar */
+    .tab-bar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--tab-bg);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--divider);
+      padding:
+        8px
+        max(8px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-left));
     }
 
-    .btn-danger-text {
+    .tab-btn {
       background: none;
       border: none;
-      color: var(--danger);
+      color: var(--text-secondary);
       font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-
-    .entries {
-      list-style: none;
+      font-size: 11px;
+      font-weight: 500;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-    }
-
-    .entry {
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-    }
-
-    .entry-content {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .entry-text {
-      font-size: 16px;
-      line-height: 1.35;
-      word-break: break-word;
-    }
-
-    .entry-time {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .delete-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      background-color: color-mix(in srgb, var(--danger) 12%, transparent);
-      color: var(--danger);
-      font-size: 18px;
-      line-height: 1;
+      justify-content: center;
+      gap: 4px;
+      min-height: 44px;
       cursor: pointer;
-      flex-shrink: 0;
+      transition: color 0.15s ease;
     }
 
-    .empty {
-      font-size: 15px;
-      color: var(--text-secondary);
-      text-align: center;
-      padding: 16px 8px;
+    .tab-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
-    .actions-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    details {
-      margin-top: 12px;
-    }
-
-    summary {
-      font-size: 13px;
+    .tab-btn.active {
+      color: var(--blue);
       font-weight: 600;
-      color: var(--accent);
-      cursor: pointer;
-      user-select: none;
-      padding: 4px 0;
-    }
-
-    pre {
-      margin-top: 8px;
-      padding: 12px;
-      border-radius: 12px;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      line-height: 1.45;
-      overflow-x: auto;
-      max-height: 220px;
-      color: var(--text-primary);
-    }
-
-    .toast {
-      font-size: 13px;
-      color: var(--text-secondary);
-      text-align: center;
-      min-height: 18px;
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <header class="header">
-      <h1>Offline Notes</h1>
-      <span id="status-pill" class="status-pill">
-        <span class="status-dot"></span>
-        <span id="status-text">Checking…</span>
-      </span>
-    </header>
+  <div class="shell">
+    <section class="top-controls" aria-label="Transaction entry">
+      <div class="input-row">
+        <div id="player-field" class="field field-player">
+          <label for="player-input">Player</label>
+          <input
+            id="player-input"
+            type="text"
+            placeholder="Name"
+            autocapitalize="words"
+            autocomplete="off"
+            enterkeyhint="next"
+          >
+        </div>
 
-    <section class="card">
-      <div class="section-label">
-        <span>Add Entry</span>
+        <div id="amount-field" class="field field-amount">
+          <label for="amount-input">Amount</label>
+          <span class="currency-prefix" aria-hidden="true">$</span>
+          <input
+            id="amount-input"
+            type="text"
+            inputmode="decimal"
+            placeholder="0"
+            autocomplete="off"
+            enterkeyhint="done"
+          >
+        </div>
       </div>
-      <form id="note-form" class="input-form" autocomplete="off">
-        <input
-          id="note-input"
-          type="text"
-          placeholder="Type something to save locally…"
-          enterkeyhint="done"
-          required
-        >
-        <button class="btn btn-primary" type="submit">Save</button>
-      </form>
+
+      <div class="suggestion-bar" aria-label="Suggestions">
+        <div id="suggestion-label" class="suggestion-label">Recent Players</div>
+        <div id="suggestion-chips" class="chip-row"></div>
+      </div>
+
+      <div class="action-row">
+        <button id="buyin-btn" class="action-btn btn-buyin" type="button">Buy In</button>
+        <button id="cashout-btn" class="action-btn btn-cashout" type="button">Cash Out</button>
+      </div>
     </section>
 
-    <section class="card">
-      <div class="section-label">
-        <span id="count-label">Saved Entries (0)</span>
-        <button id="clear-btn" class="btn-danger-text" type="button" hidden>Clear All</button>
-      </div>
-      <ul id="entries-list" class="entries"></ul>
-      <p id="empty-state" class="empty">No saved entries yet. Add one above and reload to verify local JSON persistence.</p>
+    <main id="scroll-area" class="scroll-area" aria-label="Balances and transactions">
+      <div id="balances-strip" class="balances-strip" aria-label="Non-zero player balances" hidden></div>
 
-      <div class="actions-row">
-        <button id="export-btn" class="btn btn-secondary" type="button">Export JSON</button>
-        <button id="import-btn" class="btn btn-secondary" type="button">Import JSON</button>
-        <input id="import-file" type="file" accept="application/json,.json" hidden>
-      </div>
+      <section class="tx-card" aria-label="Transactions">
+        <ul id="tx-list" class="tx-list"></ul>
+        <p id="empty-state" class="empty-state" hidden></p>
+      </section>
+    </main>
 
-      <details>
-        <summary id="json-summary">Inspect stored JSON (0 B)</summary>
-        <pre id="json-preview"></pre>
-      </details>
-    </section>
+    <nav class="tab-bar" aria-label="History range">
+      <button id="tab-current" class="tab-btn active" type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15.5 14"></polyline>
+        </svg>
+        <span>Current (10d)</span>
+      </button>
 
-    <p id="toast" class="toast" aria-live="polite"></p>
-  </main>
+      <button id="tab-full" class="tab-btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
+          <line x1="16" y1="2.5" x2="16" y2="6"></line>
+          <line x1="8" y1="2.5" x2="8" y2="6"></line>
+          <line x1="3" y1="9.5" x2="21" y2="9.5"></line>
+        </svg>
+        <span>Full History (6m)</span>
+      </button>
+    </nav>
+  </div>
 
   <script>
-    const STORAGE_KEY = 'offline_notes_json_v1';
+    const STORAGE_KEY = 'poker_calc_ledger_v1';
+    const QUICK_AMOUNTS = [50, 100, 150, 200];
+    const CURRENT_WINDOW_DAYS = 10;
+    const COLLAPSE_WINDOW_MONTHS = 6;
 
-    const form = document.getElementById('note-form');
-    const input = document.getElementById('note-input');
-    const listEl = document.getElementById('entries-list');
-    const emptyEl = document.getElementById('empty-state');
-    const countLabel = document.getElementById('count-label');
-    const clearBtn = document.getElementById('clear-btn');
-    const exportBtn = document.getElementById('export-btn');
-    const importBtn = document.getElementById('import-btn');
-    const importFile = document.getElementById('import-file');
-    const jsonPreview = document.getElementById('json-preview');
-    const jsonSummary = document.getElementById('json-summary');
-    const statusPill = document.getElementById('status-pill');
-    const statusText = document.getElementById('status-text');
-    const toastEl = document.getElementById('toast');
+    const playerField = document.getElementById('player-field');
+    const amountField = document.getElementById('amount-field');
+    const playerInput = document.getElementById('player-input');
+    const amountInput = document.getElementById('amount-input');
+    const suggestionLabel = document.getElementById('suggestion-label');
+    const suggestionChips = document.getElementById('suggestion-chips');
+    const buyInBtn = document.getElementById('buyin-btn');
+    const cashOutBtn = document.getElementById('cashout-btn');
+    const balancesStrip = document.getElementById('balances-strip');
+    const txList = document.getElementById('tx-list');
+    const emptyState = document.getElementById('empty-state');
+    const tabCurrent = document.getElementById('tab-current');
+    const tabFull = document.getElementById('tab-full');
+    const scrollArea = document.getElementById('scroll-area');
 
-    let toastTimer = null;
-    let swReady = false;
+    let activeField = 'player';
+    let activeTab = 'current';
 
-    function showToast(message) {
-      toastEl.textContent = message;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.textContent = '';
-      }, 2500);
+    function roundMoney(value) {
+      return Math.round((value + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatRawAmount(value) {
+      const rounded = roundMoney(value);
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+    }
+
+    function formatCurrency(value) {
+      const abs = Math.abs(roundMoney(value));
+      const formatted = Number.isInteger(abs)
+        ? abs.toLocaleString()
+        : abs.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `$${formatted}`;
+    }
+
+    function formatSignedCurrency(value) {
+      const rounded = roundMoney(value);
+      const sign = rounded > 0 ? '+' : '-';
+      return `${sign}${formatCurrency(rounded)}`;
+    }
+
+    function parseAmount(raw) {
+      const cleaned = String(raw || '').replace(/[^0-9.]/g, '');
+      if (!cleaned) return NaN;
+      const num = Number(cleaned);
+      if (!Number.isFinite(num) || num <= 0) return NaN;
+      return roundMoney(num);
+    }
+
+    function makeId() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function getSixMonthCutoff(now = new Date()) {
+      const cutoff = new Date(now.getTime());
+      cutoff.setMonth(cutoff.getMonth() - COLLAPSE_WINDOW_MONTHS);
+      return cutoff;
+    }
+
+    function sortLatestFirst(transactions) {
+      return [...transactions].sort(
+        (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      );
+    }
+
+    function compactOldTransactions(transactions, now = new Date()) {
+      const cutoffMs = getSixMonthCutoff(now).getTime();
+      const recent = [];
+      const older = [];
+
+      for (const tx of transactions) {
+        const ts = new Date(tx.timestamp).getTime();
+        if (Number.isNaN(ts)) continue;
+        if (ts < cutoffMs) {
+          older.push(tx);
+        } else {
+          recent.push(tx);
+        }
+      }
+
+      if (older.length === 0) {
+        return { transactions: sortLatestFirst(recent), changed: false };
+      }
+
+      // Group entries older than 6 months by normalized player name
+      const groups = new Map();
+      for (const tx of sortLatestFirst(older)) {
+        const name = String(tx.player || '').trim();
+        if (!name) continue;
+        const key = name.toLowerCase();
+        const delta = tx.type === 'cash_out' ? Number(tx.amount) : -Number(tx.amount);
+        if (!groups.has(key)) {
+          groups.set(key, {
+            player: name,
+            net: 0,
+            latestTimestamp: tx.timestamp,
+            count: 0,
+            allCollapsed: true
+          });
+        }
+        const g = groups.get(key);
+        g.net = roundMoney(g.net + delta);
+        g.count += 1;
+        if (!tx.collapsed) g.allCollapsed = false;
+      }
+
+      let changed = false;
+      const collapsedEntries = [];
+
+      for (const [key, g] of groups.entries()) {
+        if (g.net === 0) {
+          changed = true;
+          continue;
+        }
+        if (g.count > 1 || !g.allCollapsed) {
+          changed = true;
+        }
+        collapsedEntries.push({
+          id: `collapsed-${key}-${new Date(g.latestTimestamp).getTime()}`,
+          player: g.player,
+          type: g.net > 0 ? 'cash_out' : 'buy_in',
+          amount: Math.abs(g.net),
+          timestamp: g.latestTimestamp,
+          collapsed: true
+        });
+      }
+
+      if (!changed) {
+        return { transactions: sortLatestFirst([...recent, ...older]), changed: false };
+      }
+
+      return {
+        transactions: sortLatestFirst([...recent, ...collapsedEntries]),
+        changed: true
+      };
     }
 
     function createEmptyStore() {
       return {
         version: 1,
         updatedAt: new Date().toISOString(),
-        entries: []
+        transactions: []
       };
     }
 
-    function loadStore() {
+    function saveStore(data) {
+      data.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadStore(now = new Date()) {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createEmptyStore();
         const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.entries)) return createEmptyStore();
-        return parsed;
+        if (!parsed || !Array.isArray(parsed.transactions)) {
+          return createEmptyStore();
+        }
+        const valid = parsed.transactions
+          .filter(
+            (tx) =>
+              tx &&
+              typeof tx.player === 'string' &&
+              tx.player.trim() &&
+              (tx.type === 'buy_in' || tx.type === 'cash_out') &&
+              Number.isFinite(Number(tx.amount)) &&
+              Number(tx.amount) > 0 &&
+              tx.timestamp
+          )
+          .map((tx) => ({
+            id: tx.id || makeId(),
+            player: tx.player.trim(),
+            type: tx.type,
+            amount: roundMoney(Number(tx.amount)),
+            timestamp: tx.timestamp,
+            ...(tx.collapsed ? { collapsed: true } : {})
+          }));
+
+        const { transactions, changed } = compactOldTransactions(valid, now);
+        const loaded = {
+          version: 1,
+          updatedAt: parsed.updatedAt || new Date().toISOString(),
+          transactions
+        };
+        if (changed) {
+          saveStore(loaded);
+        }
+        return loaded;
       } catch {
         return createEmptyStore();
       }
     }
 
-    function saveStore(store) {
-      store.updatedAt = new Date().toISOString();
-      const serialized = JSON.stringify(store, null, 2);
-      localStorage.setItem(STORAGE_KEY, serialized);
-      return serialized;
-    }
-
     let store = loadStore();
 
-    function formatTime(iso) {
-      try {
-        return new Date(iso).toLocaleString(undefined, {
-          month: 'short',
-          day: 'numeric',
+    function getRecentPlayers() {
+      const seen = new Set();
+      const players = [];
+      for (const tx of sortLatestFirst(store.transactions)) {
+        const key = tx.player.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          players.push(tx.player);
+        }
+      }
+      return players;
+    }
+
+    function getVisibleTransactions() {
+      const sorted = sortLatestFirst(store.transactions);
+      if (activeTab === 'full') {
+        return sorted;
+      }
+      const tenDaysAgoMs = Date.now() - CURRENT_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+      return sorted.filter((tx) => new Date(tx.timestamp).getTime() >= tenDaysAgoMs);
+    }
+
+    function computeNonZeroBalances(transactions) {
+      const map = new Map();
+      // Iterate latest-first so we preserve each player's latest casing
+      for (const tx of sortLatestFirst(transactions)) {
+        const key = tx.player.toLowerCase();
+        const delta = tx.type === 'cash_out' ? tx.amount : -tx.amount;
+        if (!map.has(key)) {
+          map.set(key, { player: tx.player, net: 0 });
+        }
+        const entry = map.get(key);
+        entry.net = roundMoney(entry.net + delta);
+      }
+      return Array.from(map.values())
+        .filter((item) => item.net !== 0)
+        .sort((a, b) => b.net - a.net || a.player.localeCompare(b.player));
+    }
+
+    function formatTimestamp(iso) {
+      const date = new Date(iso);
+      const now = new Date();
+      const isSameDay =
+        date.getFullYear() === now.getFullYear() &&
+        date.getMonth() === now.getMonth() &&
+        date.getDate() === now.getDate();
+
+      if (isSameDay) {
+        return date.toLocaleTimeString(undefined, {
           hour: 'numeric',
           minute: '2-digit'
         });
-      } catch {
-        return iso;
+      }
+
+      if (date.getFullYear() === now.getFullYear()) {
+        return date.toLocaleDateString(undefined, {
+          month: 'short',
+          day: 'numeric'
+        });
+      }
+
+      return date.toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: '2-digit'
+      });
+    }
+
+    function syncAmountPrefixState() {
+      amountField.classList.toggle('has-value', amountInput.value.trim().length > 0);
+    }
+
+    function populateInputs(player, amount) {
+      playerInput.value = player;
+      amountInput.value = formatRawAmount(amount);
+      playerField.classList.remove('error');
+      amountField.classList.remove('error');
+      syncAmountPrefixState();
+      renderSuggestions();
+    }
+
+    function renderSuggestions() {
+      suggestionChips.innerHTML = '';
+
+      if (activeField === 'amount') {
+        suggestionLabel.textContent = 'Quick Amounts';
+        const currentAmount = parseAmount(amountInput.value);
+
+        for (const amt of QUICK_AMOUNTS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip amount-chip' + (currentAmount === amt ? ' selected' : '');
+          btn.textContent = `$${amt}`;
+          btn.addEventListener('pointerdown', (e) => e.preventDefault());
+          btn.addEventListener('click', () => {
+            amountInput.value = String(amt);
+            amountField.classList.remove('error');
+            syncAmountPrefixState();
+            renderSuggestions();
+          });
+          suggestionChips.appendChild(btn);
+        }
+        return;
+      }
+
+      suggestionLabel.textContent = 'Recent Players';
+      const players = getRecentPlayers();
+      const currentPlayer = playerInput.value.trim().toLowerCase();
+
+      if (players.length === 0) {
+        const hint = document.createElement('span');
+        hint.className = 'suggestion-empty';
+        hint.textContent = 'Recent players will appear here';
+        suggestionChips.appendChild(hint);
+        return;
+      }
+
+      for (const name of players) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip' + (currentPlayer === name.toLowerCase() ? ' selected' : '');
+        btn.textContent = name;
+        btn.addEventListener('pointerdown', (e) => e.preventDefault());
+        btn.addEventListener('click', () => {
+          playerInput.value = name;
+          playerField.classList.remove('error');
+          renderSuggestions();
+        });
+        suggestionChips.appendChild(btn);
       }
     }
 
-    function render() {
-      const entries = store.entries;
-      countLabel.textContent = `Saved Entries (${entries.length})`;
-      clearBtn.hidden = entries.length === 0;
-      emptyEl.hidden = entries.length > 0;
-      listEl.innerHTML = '';
+    function renderBalances(visibleTransactions) {
+      const balances = computeNonZeroBalances(visibleTransactions);
+      balancesStrip.innerHTML = '';
 
-      for (const item of entries) {
+      if (balances.length === 0) {
+        balancesStrip.hidden = true;
+        return;
+      }
+
+      balancesStrip.hidden = false;
+
+      for (const item of balances) {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = `balance-pill ${item.net > 0 ? 'positive' : 'negative'}`;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = item.player;
+
+        const valSpan = document.createElement('span');
+        valSpan.className = 'balance-val';
+        valSpan.textContent = formatSignedCurrency(item.net);
+
+        pill.append(nameSpan, valSpan);
+        pill.addEventListener('click', () => {
+          populateInputs(item.player, Math.abs(item.net));
+        });
+
+        balancesStrip.appendChild(pill);
+      }
+    }
+
+    function renderTransactions(visibleTransactions) {
+      txList.innerHTML = '';
+
+      if (visibleTransactions.length === 0) {
+        emptyState.hidden = false;
+        emptyState.textContent =
+          activeTab === 'current'
+            ? 'No transactions in the last 10 days.'
+            : 'No transaction history yet.';
+        return;
+      }
+
+      emptyState.hidden = true;
+
+      for (const tx of visibleTransactions) {
         const li = document.createElement('li');
-        li.className = 'entry';
+        li.className = 'tx-row';
+        li.setAttribute('role', 'button');
+        li.tabIndex = 0;
 
-        const content = document.createElement('div');
-        content.className = 'entry-content';
+        const playerEl = document.createElement('span');
+        playerEl.className = 'tx-player';
+        playerEl.textContent = tx.player;
 
-        const text = document.createElement('div');
-        text.className = 'entry-text';
-        text.textContent = item.text;
+        const badgeEl = document.createElement('span');
+        badgeEl.className = `tx-badge ${tx.type}${tx.collapsed ? ' collapsed' : ''}`;
+        if (tx.collapsed) {
+          badgeEl.textContent = tx.type === 'buy_in' ? 'Prior Buy In' : 'Prior Cash Out';
+        } else {
+          badgeEl.textContent = tx.type === 'buy_in' ? 'Buy In' : 'Cash Out';
+        }
 
-        const time = document.createElement('div');
-        time.className = 'entry-time';
-        time.textContent = formatTime(item.createdAt);
+        const amountEl = document.createElement('span');
+        amountEl.className = 'tx-amount';
+        amountEl.textContent = formatCurrency(tx.amount);
 
-        content.append(text, time);
+        const timeEl = document.createElement('span');
+        timeEl.className = 'tx-time';
+        timeEl.textContent = formatTimestamp(tx.timestamp);
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'delete-btn';
-        delBtn.setAttribute('aria-label', 'Delete entry');
+        delBtn.className = 'tx-delete';
+        delBtn.setAttribute('aria-label', `Delete ${tx.player} ${formatCurrency(tx.amount)}`);
         delBtn.textContent = '×';
-        delBtn.addEventListener('click', () => {
-          store.entries = store.entries.filter((e) => e.id !== item.id);
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          store.transactions = store.transactions.filter((item) => item.id !== tx.id);
           saveStore(store);
-          render();
-          showToast('Entry deleted');
+          renderAll();
         });
 
-        li.append(content, delBtn);
-        listEl.appendChild(li);
-      }
+        li.addEventListener('click', () => {
+          populateInputs(tx.player, tx.amount);
+        });
 
-      const rawJson = JSON.stringify(store, null, 2);
-      const bytes = new Blob([rawJson]).size;
-      jsonSummary.textContent = `Inspect stored JSON (${bytes} B)`;
-      jsonPreview.textContent = rawJson;
+        li.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            populateInputs(tx.player, tx.amount);
+          }
+        });
+
+        li.append(playerEl, badgeEl, amountEl, timeEl, delBtn);
+        txList.appendChild(li);
+      }
     }
 
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const text = input.value.trim();
-      if (!text) return;
+    function renderTabs() {
+      const isCurrent = activeTab === 'current';
+      tabCurrent.classList.toggle('active', isCurrent);
+      tabCurrent.setAttribute('aria-pressed', String(isCurrent));
+      tabFull.classList.toggle('active', !isCurrent);
+      tabFull.setAttribute('aria-pressed', String(!isCurrent));
+    }
 
-      const entry = {
-        id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()),
-        text,
-        createdAt: new Date().toISOString()
-      };
+    function renderAll() {
+      syncAmountPrefixState();
+      renderSuggestions();
+      renderTabs();
+      const visible = getVisibleTransactions();
+      renderBalances(visible);
+      renderTransactions(visible);
+    }
 
-      store.entries.unshift(entry);
-      saveStore(store);
-      input.value = '';
-      render();
-      showToast('Saved to local JSON');
-    });
+    function recordTransaction(type) {
+      const player = playerInput.value.trim();
+      const amount = parseAmount(amountInput.value);
 
-    clearBtn.addEventListener('click', () => {
-      store = createEmptyStore();
-      saveStore(store);
-      render();
-      showToast('Cleared all entries');
-    });
-
-    exportBtn.addEventListener('click', () => {
-      const data = JSON.stringify(store, null, 2);
-      const blob = new Blob([data], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'offline-notes-data.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('Exported offline-notes-data.json');
-    });
-
-    importBtn.addEventListener('click', () => {
-      importFile.click();
-    });
-
-    importFile.addEventListener('change', async (event) => {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (!parsed || !Array.isArray(parsed.entries)) {
-          throw new Error('Invalid format');
-        }
-        store = {
-          version: parsed.version || 1,
-          updatedAt: new Date().toISOString(),
-          entries: parsed.entries.filter((e) => e && typeof e.text === 'string').map((e) => ({
-            id: e.id || String(Date.now() + Math.random()),
-            text: e.text,
-            createdAt: e.createdAt || new Date().toISOString()
-          }))
-        };
-        saveStore(store);
-        render();
-        showToast(`Imported ${store.entries.length} entries`);
-      } catch {
-        showToast('Could not read JSON file');
-      } finally {
-        importFile.value = '';
+      let hasError = false;
+      if (!player) {
+        playerField.classList.add('error');
+        hasError = true;
       }
-    });
+      if (Number.isNaN(amount)) {
+        amountField.classList.add('error');
+        hasError = true;
+      }
 
-    function updateStatus() {
-      if (!navigator.onLine) {
-        statusPill.classList.add('ready');
-        statusText.textContent = 'Offline Mode';
+      if (hasError) {
+        if (!player) playerInput.focus();
+        else amountInput.focus();
         return;
       }
-      if (swReady) {
-        statusPill.classList.add('ready');
-        statusText.textContent = 'Offline Ready';
-      } else {
-        statusPill.classList.remove('ready');
-        statusText.textContent = 'Online Only';
-      }
+
+      store.transactions.unshift({
+        id: makeId(),
+        player,
+        type,
+        amount,
+        timestamp: new Date().toISOString()
+      });
+
+      saveStore(store);
+      playerInput.value = '';
+      amountInput.value = '';
+      playerField.classList.remove('error');
+      amountField.classList.remove('error');
+      scrollArea.scrollTop = 0;
+      renderAll();
     }
 
-    async function initPWA() {
-      if (navigator.storage && navigator.storage.persist) {
-        navigator.storage.persist().catch(() => {});
-      }
+    playerInput.addEventListener('focus', () => {
+      activeField = 'player';
+      renderSuggestions();
+    });
 
-      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-        try {
-          await navigator.serviceWorker.register('./sw.js', { scope: './' });
-          await navigator.serviceWorker.ready;
-          swReady = true;
-        } catch {
-          swReady = false;
-        }
+    amountInput.addEventListener('focus', () => {
+      activeField = 'amount';
+      renderSuggestions();
+    });
+
+    playerInput.addEventListener('input', () => {
+      playerField.classList.remove('error');
+      renderSuggestions();
+    });
+
+    amountInput.addEventListener('input', () => {
+      amountField.classList.remove('error');
+      syncAmountPrefixState();
+      renderSuggestions();
+    });
+
+    playerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        amountInput.focus();
       }
-      updateStatus();
+    });
+
+    amountInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        amountInput.blur();
+      }
+    });
+
+    buyInBtn.addEventListener('click', () => recordTransaction('buy_in'));
+    cashOutBtn.addEventListener('click', () => recordTransaction('cash_out'));
+
+    tabCurrent.addEventListener('click', () => {
+      if (activeTab === 'current') return;
+      activeTab = 'current';
+      scrollArea.scrollTop = 0;
+      renderAll();
+    });
+
+    tabFull.addEventListener('click', () => {
+      if (activeTab === 'full') return;
+      activeTab = 'full';
+      scrollArea.scrollTop = 0;
+      renderAll();
+    });
+
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
     }
 
-    window.addEventListener('online', updateStatus);
-    window.addEventListener('offline', updateStatus);
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
 
-    render();
-    initPWA();
+    window.PokerCalc = {
+      STORAGE_KEY,
+      compactOldTransactions,
+      reloadFromStorage(now = new Date()) {
+        store = loadStore(now);
+        renderAll();
+        return store;
+      },
+      getStore() {
+        return store;
+      }
+    };
+
+    renderAll();
   </script>
 </body>
 </html>

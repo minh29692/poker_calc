@@ -102,14 +102,14 @@
     }
 
     .field-player {
-      flex: 1 1 64%;
+      flex: 1 1 auto;
       min-width: 0;
     }
 
     .field-amount {
-      flex: 0 0 36%;
-      max-width: 136px;
-      min-width: 106px;
+      flex: 0 0 98px;
+      max-width: 104px;
+      min-width: 92px;
     }
 
     .field:focus-within {
@@ -182,6 +182,38 @@
     .field input::placeholder {
       color: rgba(142, 142, 147, 0.55);
       font-weight: 400;
+    }
+
+    .field-player input {
+      padding-right: 4px;
+    }
+
+    .clear-input-btn {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      margin-right: 10px;
+      border: none;
+      border-radius: 50%;
+      background-color: rgba(142, 142, 147, 0.32);
+      color: var(--bg);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.12s ease, transform 0.1s ease;
+    }
+
+    .clear-input-btn:active {
+      transform: scale(0.92);
+      opacity: 0.8;
+    }
+
+    .clear-input-btn[hidden] {
+      display: none;
     }
 
     /* Unboxed Contextual Suggestion Bar */
@@ -555,6 +587,13 @@
             spellcheck="false"
             enterkeyhint="next"
           >
+          <button
+            id="player-clear-btn"
+            class="clear-input-btn"
+            type="button"
+            aria-label="Clear player"
+            hidden
+          >×</button>
         </div>
 
         <div id="amount-field" class="field field-amount has-value">
@@ -624,6 +663,7 @@
     const playerField = document.getElementById('player-field');
     const amountField = document.getElementById('amount-field');
     const playerInput = document.getElementById('player-input');
+    const playerClearBtn = document.getElementById('player-clear-btn');
     const amountInput = document.getElementById('amount-input');
     const suggestionLabel = document.getElementById('suggestion-label');
     const suggestionChips = document.getElementById('suggestion-chips');
@@ -887,6 +927,10 @@
       });
     }
 
+    function syncPlayerClearState() {
+      playerClearBtn.hidden = playerInput.value.length === 0;
+    }
+
     function syncAmountPrefixState() {
       amountField.classList.toggle('has-value', amountInput.value.trim().length > 0);
     }
@@ -896,6 +940,7 @@
       amountInput.value = formatRawAmount(amount);
       playerField.classList.remove('error');
       amountField.classList.remove('error');
+      syncPlayerClearState();
       syncAmountPrefixState();
       renderSuggestions();
     }
@@ -945,6 +990,7 @@
         btn.addEventListener('click', () => {
           playerInput.value = name;
           playerField.classList.remove('error');
+          syncPlayerClearState();
           renderSuggestions();
         });
         suggestionChips.appendChild(btn);
@@ -1075,6 +1121,7 @@
     }
 
     function renderAll() {
+      syncPlayerClearState();
       syncAmountPrefixState();
       renderSuggestions();
       renderTabs();
@@ -1132,7 +1179,18 @@
 
     playerInput.addEventListener('input', () => {
       playerField.classList.remove('error');
+      syncPlayerClearState();
       renderSuggestions();
+    });
+
+    playerClearBtn.addEventListener('mousedown', (e) => e.preventDefault());
+    playerClearBtn.addEventListener('click', () => {
+      playerInput.value = '';
+      playerField.classList.remove('error');
+      activeField = 'player';
+      syncPlayerClearState();
+      renderSuggestions();
+      playerInput.focus();
     });
 
     amountInput.addEventListener('input', () => {

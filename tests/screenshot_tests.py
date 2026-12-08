@@ -380,7 +380,23 @@ def run_tests():
             """
         )
         assert bal_pop == {"player": "Sarah", "amount": "200"}, bal_pop
-        print("PASS [3] Tap history row & balance pill auto-populates inputs")
+
+        clear_check = cdp.eval_js(
+            """
+            (() => {
+              const btn = document.getElementById('player-clear-btn');
+              const visibleBefore = !btn.hidden;
+              btn.click();
+              return {
+                visibleBefore,
+                hiddenAfter: btn.hidden,
+                valueAfter: document.getElementById('player-input').value
+              };
+            })()
+            """
+        )
+        assert clear_check == {"visibleBefore": True, "hiddenAfter": True, "valueAfter": ""}, clear_check
+        print("PASS [3] Tap history row, balance pill, and player clear (x) button")
 
         # 4. Shared scroll area scrolls balances + history without moving fixed top controls or bottom tab bar
         scroll_check = cdp.eval_js(

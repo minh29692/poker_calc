@@ -1,4 +1,4 @@
-const CACHE_NAME = 'poker-calc-pwa-v7';
+const CACHE_NAME = 'poker-calc-pwa-v8';
 
 const PRECACHE_ASSETS = [
   './',

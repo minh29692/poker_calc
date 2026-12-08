@@ -1,6 +1,6 @@
 {
-  "name": "Poker Calc",
-  "short_name": "Poker Calc",
+  "name": "MPoker",
+  "short_name": "MPoker",
   "description": "Offline-first iPhone PWA for tracking poker buy-ins and cash-outs",
   "start_url": "./",
   "scope": "./",

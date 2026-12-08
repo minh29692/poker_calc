@@ -1,4 +1,4 @@
-# Poker Calc — Product Vision
+# MPoker — Product Vision
 
 A fast, offline-first iPhone web app (PWA) for tracking poker **buy-ins** and **cash-outs** at the table with minimal taps and automatic background JSON persistence.
 
@@ -6,7 +6,7 @@ A fast, offline-first iPhone web app (PWA) for tracking poker **buy-ins** and **
 
 ## App Icon
 
-<img src="./asset/app-icon.jpg" alt="Poker Calc 3 5 App Icon" width="180" />
+<img src="./asset/app-icon.jpg" alt="MPoker 3 5 App Icon" width="180" />
 
 Exported to `icons/icon-180.png` (iOS `apple-touch-icon`), `icons/icon-192.png`, and `icons/icon-512.png`.
 
